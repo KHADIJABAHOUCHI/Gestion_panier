@@ -1,0 +1,62 @@
+﻿@page
+@using projetPanier.Models
+@using projetPanier.Services
+@inject IHttpContextAccessor Accessor
+@inject PanierService PanierService
+@{
+    ViewData["Title"] = "ModeShop - Nos Produits";
+    // 🔸 Liste des produits disponibles
+    var produits = new List<Produit>
+    {
+        new Produit { Id = 1, Nom = "Sac en cuir", Prix = 250.00m, Image = "/images/sac.jpg" },
+        new Produit { Id = 2, Nom = "Veste en jean", Prix = 320.00m, Image = "/images/veste.jpg" },
+        new Produit { Id = 3, Nom = "Jupe d’été", Prix = 180.00m, Image = "/images/jupe.jpg" },
+        new Produit { Id = 4, Nom = "Jean slim", Prix = 220.00m, Image = "/images/jean.jpg" },
+        new Produit { Id = 5, Nom = "Cache-col", Prix = 90.00m, Image = "/images/cachecol.jpg" },
+        new Produit { Id = 6, Nom = "Sac à main", Prix = 270.00m, Image = "/images/sacmain.jpg" },
+        new Produit { Id = 7, Nom = "Blouse", Prix = 150.00m, Image = "/images/blouse.jpg" },
+        new Produit { Id = 8, Nom = "Bag à dos", Prix = 120.00m, Image = "/images/bag.jpg" }
+    };
+    // 🔸 Gestion du panier via service
+    var context = Accessor.HttpContext!;
+    if (context.Request.Method == "POST")
+    {
+        int id = int.Parse(context.Request.Form["id"]);
+        string nom = context.Request.Form["nom"];
+        decimal prix = decimal.Parse(context.Request.Form["prix"]);
+        string image = context.Request.Form["image"];
+        var produit = new Produit { Id = id, Nom = nom, Prix = prix, Image = image };
+        PanierService.AjouterProduit(produit, 1);
+    }
+}
+<div class="container mt-4">
+    <h1 class="text-center mb-4 text-warning">🧡 ModeShop</h1>
+    <p class="text-center text-muted">Découvrez notre nouvelle collection automne 🍁</p>
+    <div class="row mt-5">
+        @foreach (var produit in produits)
+        {
+            <div class="col-md-3 mb-4">
+                <div class="card shadow-lg border-0" style="border-radius:15px;">
+                    <img src="@produit.Image" alt="@produit.Nom"
+                         class="card-img-top" style="height:230px;object-fit:cover;border-radius:15px 15px 0 0;">
+                    <div class="card-body text-center" style="background-color:#fffaf3;">
+                        <h5 class="card-title">@produit.Nom</h5>
+                        <p class="text-brown fw-bold">@produit.Prix MAD</p>
+                        <form method="post">
+                            <input type="hidden" name="id" value="@produit.Id" />
+                            <input type="hidden" name="nom" value="@produit.Nom" />
+                            <input type="hidden" name="prix" value="@produit.Prix" />
+                            <input type="hidden" name="image" value="@produit.Image" />
+                            <button type="submit" class="btn btn-warning text-white" style="background-color:#a0522d;border:none;">
+                                🛒 Ajouter au panier
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="text-center mt-3">
+        <a href="/Panier" class="btn btn-dark">Voir le panier 🧺</a>
+    </div>
+</div>

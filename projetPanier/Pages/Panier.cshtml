@@ -1,0 +1,74 @@
+﻿@page
+@model PanierModel
+@using projetPanier.Models
+@using projetPanier.Services
+@{
+    ViewData["Title"] = "Votre Panier - ModeShop";
+}
+<div class="container mt-4">
+    <h1 class="text-center text-warning mb-4">Votre Panier</h1>
+
+    @if (!Model.Produits.Any())
+    {
+        <p class="text-center text-muted">Votre panier est vide.</p>
+    }
+    else
+    {
+        <table class="table table-hover text-center align-middle">
+            <thead class="table-warning">
+                <tr>
+                    <th>Image</th>
+                    <th>Nom</th>
+                    <th>Prix</th>
+                    <th>Quantité</th>
+                    <th>Total</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Produits)
+                {
+                    <tr>
+                        <td><img src="@p.Image" alt="@p.Nom" style="width:80px;height:80px;object-fit:cover;"></td>
+                        <td>@p.Nom</td>
+                        <td>@p.Prix MAD</td>
+                        <td>@p.Quantite</td>
+                        <td>@(p.Prix * p.Quantite) MAD</td>
+                        <td style="white-space: nowrap;">
+
+                           
+                            <form method="post" asp-page-handler="Diminuer" style="display:inline;">
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button type="submit" class="btn btn-sm btn-warning">-</button>
+                            </form>
+
+                            
+                            <form method="post" asp-page-handler="Augmenter" style="display:inline;">
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button type="submit" class="btn btn-sm btn-success">+</button>
+                            </form>
+
+                           
+                            <form method="post" asp-page-handler="Supprimer" style="display:inline;">
+                                <input type="hidden" name="id" value="@p.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger">Supprimer</button>
+                            </form>
+
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <!-- Bouton Vider -->
+        <div class="text-center mt-4">
+            <form method="post" asp-page-handler="Vider">
+                <button type="submit" class="btn btn-danger">Vider le panier</button>
+            </form>
+        </div>
+    }
+
+    <div class="text-center mt-3">
+        <a href="/Produits" class="btn btn-dark">Retour aux produits</a>
+    </div>
+</div>
